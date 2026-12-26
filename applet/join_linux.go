@@ -7,6 +7,10 @@ import (
 	"syscall"
 )
 
+// Linux <linux/in.h>: IP_MULTICAST_ALL = 49 (missing from Go's frozen syscall
+// package on linux/amd64 even though present on linux/arm64).
+const ipMulticastAll = 49
+
 // Bind the destination group itself. A wildcard bind can mix different
 // channels sharing a port, or even pick up unrelated unicast datagrams.
 func join(name string, group netip.AddrPort) (source, error) {
@@ -23,7 +27,7 @@ func join(name string, group netip.AddrPort) (source, error) {
 	if err = syscall.SetsockoptInt(fd, syscall.SOL_SOCKET, syscall.SO_REUSEADDR, 1); err != nil {
 		return nil, err
 	}
-	if err = syscall.SetsockoptInt(fd, syscall.IPPROTO_IP, syscall.IP_MULTICAST_ALL, 0); err != nil {
+	if err = syscall.SetsockoptInt(fd, syscall.IPPROTO_IP, ipMulticastAll, 0); err != nil {
 		return nil, err
 	}
 	ip := group.Addr().As4()
