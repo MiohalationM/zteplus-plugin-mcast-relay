@@ -38,10 +38,13 @@ ver="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1], encodin
 sign_key="${RPKG_SIGN_KEY:-${RPKG_KEY:-}}"
 pub_key="${RPKG_PUB_KEY:-${RPKG_PUB:-}}"
 sign=()
-verify=()
+go_verify=()
+py_verify=()
 if [[ -n "$sign_key" ]]; then
   sign=(-key "$sign_key")
-  verify=(-pub "${pub_key:?provide matching RPKG_PUB_KEY / RPKG_PUB}")
+  pub="${pub_key:?provide matching RPKG_PUB_KEY / RPKG_PUB}"
+  go_verify=(-pub "$pub")
+  py_verify=(--pub "$pub")
 fi
 
 package() {
@@ -49,9 +52,9 @@ package() {
   shift
   "$tmp/rpkg" lint -format tar "$@" > "$tmp/lint.json"
   "$tmp/rpkg" pack -format tar "$@" ${sign[@]+"${sign[@]}"} -out "$tmp/packed.rpkg" > "$tmp/packed.json"
-  "$tmp/rpkg" verify -in "$tmp/packed.rpkg" ${verify[@]+"${verify[@]}"} > "$tmp/verified.json"
+  "$tmp/rpkg" verify -in "$tmp/packed.rpkg" ${go_verify[@]+"${go_verify[@]}"} > "$tmp/verified.json"
   cmp "$tmp/packed.json" "$tmp/verified.json"
-  python3 -I -B -S "$root/tools/verify_rpkg.py" --in "$tmp/packed.rpkg" ${verify[@]+"${verify[@]}"} > "$tmp/python.json"
+  python3 -I -B -S "$root/tools/verify_rpkg.py" --in "$tmp/packed.rpkg" ${py_verify[@]+"${py_verify[@]}"} > "$tmp/python.json"
   cp "$tmp/packed.rpkg" "$out/$name.rpkg"
   echo "Go + Python verified: $name.rpkg ($(wc -c < "$out/$name.rpkg" | tr -d ' ') bytes)"
   shasum -a 256 "$out/$name.rpkg"
