@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>组播转单播</title>
+  <link rel="stylesheet" href="/api/v1/rpkg-sdk/theme.css">
+  <link rel="stylesheet" href="./style.css">
+  <script src="/api/v1/rpkg-sdk/bridge.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body class="stack">
+  <section class="card">
+    <div class="row between wrap">
+      <div class="row">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="var(--primary-soft)"/>
+          <path d="M8 20h6q5 0 5-5t5-5h6M14 20h16M14 20q5 0 5 5t5 5h6" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div><h1>组播转单播</h1><p class="muted" id="subtitle">正在读取接收接口…</p></div>
+      </div>
+      <button class="btn" id="edit" disabled>编辑频道</button>
+    </div>
+    <div class="summary">
+      <div>频道总数<strong id="count">—</strong></div>
+      <div>正在接收<strong id="streams">—</strong></div>
+      <div>订阅连接<strong id="clients">—</strong></div>
+      <div>接收速率<strong id="speed">—</strong></div>
+    </div>
+    <div id="link" hidden>
+      <div class="row wrap">
+        <input aria-label="M3U 订阅地址" id="playlist" readonly>
+        <button id="copy" class="btn primary">复制订阅地址</button>
+        <a class="btn" href="./channels.m3u" download>下载 M3U</a>
+      </div>
+      <p class="muted">同网段设备可直接播放。在电视或 VLC 中打开订阅地址即可选台。</p>
+    </div>
+  </section>
+  <div role="status" id="notice" hidden></div>
+  <form id="editor" class="card stack" hidden>
+    <div class="row between wrap"><h2>配置频道</h2><button class="btn" type="button" id="import">导入 M3U / TXT</button></div>
+    <input type="file" id="file" accept=".m3u,.m3u8,.txt" hidden>
+    <label>组播接收接口<select id="iface" required></select></label>
+    <p class="muted">选择已接入 IPTV 组播的网卡或 VLAN。插件不会更改路由、VLAN 或防火墙。</p>
+    <label>频道列表<textarea id="list" rows="6" spellcheck="false" placeholder="示例频道一,udp://@239.1.1.1:5000&#10;示例频道二,rtp://@239.1.1.2:5000"></textarea></label>
+    <p class="muted">每行填写频道名和组播地址，用英文逗号分隔。也可以直接粘贴 M3U。保存后整份替换，最多 512 个频道。</p>
+    <div class="row wrap">
+      <button class="btn primary" id="save">保存并应用</button>
+      <button class="btn" id="cancel" type="button">取消</button>
+      <span id="error" role="alert"></span>
+    </div>
+  </form>
+  <section id="push" class="card" hidden>
+    <div class="row between wrap"><h2>定向 UDP 推送</h2><button id="add" class="btn">添加设备</button></div>
+    <p class="muted">持续向指定设备发送 MPEG-TS，重启后自动恢复。接收端请监听对应 UDP 端口。</p>
+    <form id="pushForm" hidden>
+      <label>频道<select id="source" required></select></label>
+      <label>设备 IPv4<input id="target" placeholder="接收设备的局域网 IP" required></label>
+      <label>UDP 端口<input type="number" id="port" value="5000" min="1024" max="65535" required></label>
+      <button class="btn primary" id="start">开始推送</button>
+    </form>
+    <div id="targets"></div>
+    <p id="pushError" role="alert"></p>
+  </section>
+  <section class="card" id="library" hidden>
+    <div class="row between wrap"><h2>频道列表</h2><input id="filter" type="search" placeholder="搜索频道或地址" aria-label="搜索频道或地址"></div>
+    <div id="channels"></div>
+    <p id="empty" class="muted" hidden>没有匹配的频道</p>
+    <p class="muted" id="limits"></p>
+  </section>
+</body>
+</html>

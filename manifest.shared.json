@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "mcast-relay",
+  "name": "组播转单播",
+  "version": "1.0.0",
+  "revision": 1,
+  "min_host_version": "2.2.0",
+  "description": "将已有 UDP / RTP 组播频道转为局域网 HTTP 直播或定向 UDP 单播，支持 M3U 订阅、试收、多人共享与联网设备快捷推送。",
+  "author": "ZTEPlus Official",
+  "homepage": "https://github.com/MiohalationM/zteplus-plugin-mcast-relay",
+  "icon": "assets/icon.svg",
+  "arch": "arm64",
+  "kind": "service",
+  "entry": "bin/run.sh",
+  "restart": "on_failure",
+  "memory_mb": 32,
+  "cpu_affinity": "non_cpu0",
+  "privileged": false,
+  "network": {
+    "lan_ports": [
+      "4022/tcp"
+    ]
+  },
+  "web_ui": {
+    "unix_socket": true,
+    "path": "/",
+    "mount": "menu",
+    "title": "组播转单播",
+    "device_action": {
+      "label": "推送组播频道",
+      "path": "/#ip={ip}"
+    }
+  },
+  "healthcheck": {
+    "http_path": "/health",
+    "interval_s": 30,
+    "timeout_s": 3,
+    "retries": 3
+  },
+  "host_api": [
+    "summary:write"
+  ],
+  "mcp": {
+    "expose_status": true
+  },
+  "requires_pkg": {
+    "id": "zteplus-box",
+    "min_version": "2.4.0",
+    "repo": "MiohalationM/zteplus-plugin-box"
+  }
+}
